@@ -111,6 +111,13 @@ function AuthCard() {
   );
 }
 
+async function loadItems() {
+  return supabase!
+    .from('saved_estimates')
+    .select('*')
+    .order('created_at', { ascending: false });
+}
+
 function HistoryList() {
   const [items, setItems] = useState<SavedEstimate[]>([]);
   const [busy, setBusy] = useState(true);
@@ -118,19 +125,15 @@ function HistoryList() {
   const [selected, setSelected] = useState<string[]>([]);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  const fetchItems = useCallback(async () => {
-    const { data, error } = await supabase!
-      .from('saved_estimates')
-      .select('*')
-      .order('created_at', { ascending: false });
+  const showItems = useCallback(({ data, error }: Awaited<ReturnType<typeof loadItems>>) => {
     if (error) setMessage(`Error al cargar: ${error.message}`);
     else setItems((data ?? []) as SavedEstimate[]);
     setBusy(false);
   }, []);
 
   useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
+    loadItems().then(showItems);
+  }, [showItems]);
 
   function toggleSelect(id: string) {
     setSelected((current) => {
