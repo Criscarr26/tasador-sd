@@ -37,7 +37,8 @@ jobs:
       # Optional. Without these the run still alerts through an issue.
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      REPORT: ${{ runner.temp }}/report.md
+      # The runner context is not available at job level, so a fixed path.
+      REPORT: /tmp/production-watch-report.md
 
     steps:
       - uses: actions/checkout@v4
