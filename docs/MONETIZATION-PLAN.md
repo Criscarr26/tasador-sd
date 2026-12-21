@@ -1,86 +1,87 @@
-# Plan de monetización
+# Monetization plan
 
-## Objetivo
+## Goal
 
-Convertir Tasador SD en una oferta **clara, repetible y escalable** para el
-mercado inmobiliario dominicano, empezando por el ingreso que no requiere
-infraestructura de pago y avanzando hacia suscripciones self-service.
+Turn Tasador SD into a **clear, repeatable and scalable** offer for the
+Dominican real estate market, starting with revenue that needs no payment
+infrastructure and moving toward self-service subscriptions.
 
-## Segmentos y escalera de valor
+## Segments and value ladder
 
-| Segmento | Qué recibe | Plan |
+| Segment | What they get | Plan |
 |---|---|---|
-| **Usuario individual** (agente, propietario) | Tasaciones rápidas, historial personal, límite mensual | Free → Pro |
-| **Agencia / inmobiliaria** (foco comercial) | Reportes por sector, historial de mercado, múltiples usuarios, insights agregados | Agency |
-| **Integrador / partner** (portal, proptech) | Uso del API de tasación, integración con sus sistemas | Partner API |
+| **Individual user** (agent, owner) | Fast appraisals, personal history, monthly limit | Free → Pro |
+| **Agency / brokerage** (commercial focus) | Reports by sector, market history, multiple users, aggregated insights | Agency |
+| **Integrator / partner** (portal, proptech) | Use of the appraisal API, integration with their systems | Partner API |
 
-## Los planes
+## The plans
 
-### Free — adquisición
-- Tasaciones limitadas por mes (el límite ya está en la BD).
-- Web básica + historial de estimaciones por usuario.
-- Objetivo: que el agente pruebe el valor y lo use a diario.
+### Free — acquisition
+- A limited number of appraisals per month (the limit is already in the database).
+- Basic web app + estimate history per user.
+- Goal: let agents see the value and use it every day.
 
-### Pro — profesional individual
-- Volumen mensual mayor, historial más largo.
-- Reportes por sector.
-- Prioridad de soporte.
+### Pro — individual professional
+- Higher monthly volume, longer history.
+- Reports by sector.
+- Priority support.
 
-### Agency — inmobiliaria
-- Múltiples usuarios bajo una organización.
-- Dashboards de mercado y reportes premium.
-- SLA y soporte.
+### Agency — brokerage
+- Multiple users under one organization.
+- Market dashboards and premium reports.
+- SLA and support.
 
-### Partner API — expansión B2B
-- Acceso al API de tasación por API key con facturación por uso.
-- Para portales e integradores que embeben la tasación en su producto.
+### Partner API — B2B expansion
+- Access to the appraisal API with an API key and usage-based billing.
+- For portals and integrators that embed appraisals in their own product.
 
-## Lo que YA está construido (no es aspiracional)
+## What is ALREADY built (not aspirational)
 
-- **Planes y límites de uso en la base de datos** (`profiles.plan` +
-  `usage_counters`), aplicados por **triggers de Postgres**. Ningún cliente
-  puede saltarse el límite: la regla vive en la BD, no en el navegador.
-- **RLS en todas las tablas**: cada usuario solo ve sus datos; las tablas
-  del agente son solo service-role.
-- **La semilla del producto de reportes**: el workflow `resumen-semanal`
-  de n8n ya agrega el mercado por sector — es el borrador del reporte
-  mensual que se le vende a la agencia.
+- **Plans and usage limits in the database** (`profiles.plan` +
+  `usage_counters`), enforced by **Postgres triggers**. No client can get
+  around the limit: the rule lives in the database, not in the browser.
+- **RLS on every table**: each user sees only their own data; the agent's
+  tables are service-role only.
+- **The seed of the reports product**: the n8n `resumen-semanal` (weekly
+  summary) workflow already aggregates the market by sector. It is the
+  draft of the monthly report sold to agencies.
 
-## El primer ingreso (sin pasarela de pago)
+## The first revenue (no payment gateway)
 
-**Producto de entrada: reporte mensual de mercado por sector**, vendido a
-inmobiliarias por **RD$ 2,000–5,000/mes**, cobrado por **transferencia
-bancaria + factura manual**. No requiere Azul, CardNet ni Stripe: se vende
-como un servicio profesional. Requisito técnico: datos reales acumulados
-(ver [SCALABILITY-ROADMAP.md](SCALABILITY-ROADMAP.md), fase de data
-flywheel) y el reporte a partir del `resumen-semanal`.
+**Entry product: a monthly market report by sector**, sold to brokerages
+for **RD$ 2,000–5,000 per month**, paid by **bank transfer + manual
+invoice**. It needs no Azul, CardNet or Stripe: it is sold as a
+professional service. Technical requirement: accumulated real data (see
+[SCALABILITY-ROADMAP.md](SCALABILITY-ROADMAP.md), data flywheel phase) and
+the report built from `resumen-semanal`.
 
-Esta secuencia es deliberada: **valida la disposición a pagar antes de
-invertir en billing self-service.**
+The order is deliberate: **validate willingness to pay before investing
+in self-service billing.**
 
-## Control de uso y billing (para los planes self-service)
+## Usage control and billing (for the self-service plans)
 
-1. **Control de uso** — ya existe (triggers + `usage_counters`). Falta
-   exponerlo en la UI (contador de uso, aviso al acercarse al límite).
-2. **Roles de organización** — cuentas de agencia con varios usuarios
-   (columna `org_id`, preparada en la arquitectura, no construida aún).
-3. **Pasarela de pago** — solo para Pro/Agency self-service, a partir del
-   mes 2+. Stripe es lo más rápido de montar; Azul/CardNet exigen RNC y
-   fees de entrada — evaluarlos cuando el volumen lo justifique.
-4. **API de partners** — tabla `api_keys` con hash + facturación por uso,
-   cuando exista demanda B2B.
+1. **Usage control** — already exists (triggers + `usage_counters`). It
+   still has to be shown in the UI (usage counter, warning near the
+   limit).
+2. **Organization roles** — agency accounts with several users (an
+   `org_id` column, planned in the architecture but not built yet).
+3. **Payment gateway** — only for self-service Pro/Agency, from month 2
+   on. Stripe is the fastest to set up; Azul and CardNet require an RNC
+   (Dominican tax ID) and entry fees, so evaluate them when volume
+   justifies it.
+4. **Partner API** — an `api_keys` table with hashed keys + usage-based
+   billing, once there is B2B demand.
 
-## Recomendación de lanzamiento
+## Launch recommendation
 
-Lanzar en este orden reduce el riesgo y mantiene el foco comercial:
+Launching in this order lowers the risk and keeps the commercial focus:
 
-1. **Herramienta útil para agentes** (Free/Pro) — construir uso y confianza.
-2. **Reporte de mercado a agencias** (cobro por transferencia) — primer
-   ingreso real, sin pasarela.
-3. **Billing self-service** (Pro/Agency) — cuando haya demanda probada.
-4. **API de partners** — expansión, cuando el producto tenga tracción.
+1. **A useful tool for agents** (Free/Pro) — build usage and trust.
+2. **Market report for agencies** (paid by transfer) — first real
+   revenue, no gateway.
+3. **Self-service billing** (Pro/Agency) — once demand is proven.
+4. **Partner API** — expansion, once the product has traction.
 
-El upsell natural es del dato: una tasación se consulta una vez; un
-**feed de gangas y un reporte de tendencias** se pagan cada mes. Ese
-historial de precios es el activo que hace el ingreso recurrente
-defendible.
+The natural upsell is the data: an appraisal is looked up once; a
+**feed of bargains and a trends report** are paid for every month. That
+price history is the asset that makes recurring revenue defensible.

@@ -1,84 +1,89 @@
-# Roadmap de escalabilidad
+# Scalability roadmap
 
-Un camino realista de MVP a plataforma, sin over-engineering. Cada fase se
-sostiene sobre la anterior; no se salta a "plataforma grande" desde el
-inicio.
+A realistic path from MVP to platform, without over-engineering. Each
+phase builds on the previous one; nothing jumps straight to a "big
+platform" from day one.
 
-## Fase 1 — MVP (✅ hecho)
+## Phase 1 — MVP (done)
 
-- Web comercial estable en producción (`apps/web`).
-- API de inferencia con contrato estable (`api/` + `apps/api`).
-- Modelo versionado por hash de contenido.
-- Auth y historial por usuario (Supabase).
+- [x] Stable commercial web app in production (`apps/web`).
+- [x] Inference API with a stable contract (`api/` + `apps/api`).
+- [x] Model versioned by content hash.
+- [x] Sign-in and per-user history (Supabase).
 
-**Estado:** en vivo. La base del producto existe y funciona de punta a punta.
+**Status:** live. The base of the product exists and works end to end.
 
-## Fase 2 — Operación real (⚙️ en curso)
+## Phase 2 — Real operations (in progress)
 
-- ✅ Rate limiting por IP (con IP real vía `X-Forwarded-For`).
-- ✅ Cabeceras de seguridad + CSP con nonce por request.
-- ✅ RLS en todas las tablas.
-- ⬜ Observabilidad (Sentry en web + API + móvil) y alertas por error.
-- ⬜ Monitoreo de disponibilidad (uptime).
-- ⬜ Verificar backups de la base de datos.
+- [x] Rate limiting by IP (with the real IP from `X-Forwarded-For`).
+- [x] Security headers + CSP with a per-request nonce.
+- [x] RLS on every table.
+- [ ] Observability (Sentry on web + API + mobile) and error alerts.
+- [x] Availability monitoring: the production watch checks the API and
+  the web app every six hours. Its database check needs two repository
+  secrets (see the README).
+- [ ] Verify the database backups.
 
-**Meta:** que un fallo en producción se detecte y se atienda, no que pase
-inadvertido.
+**Goal:** a production failure gets detected and handled instead of going
+unnoticed.
 
-## Fase 3 — Monetización (⚙️ base lista)
+## Phase 3 — Monetization (foundation ready)
 
-- ✅ Planes y límites de uso en la BD, aplicados por triggers.
-- ⬜ Exponer el control de uso en la UI (contador, aviso de límite).
-- ⬜ Reporte mensual de mercado por sector (primer ingreso, sin pasarela).
-- ⬜ Billing self-service (Stripe) para Pro/Agency.
+- [x] Plans and usage limits in the database, enforced by triggers.
+- [ ] Show usage control in the UI (counter, limit warning).
+- [ ] Monthly market report by sector (first revenue, no gateway).
+- [ ] Self-service billing (Stripe) for Pro/Agency.
 
-**Meta:** primer ingreso recurrente. Ver
+**Goal:** first recurring revenue. See
 [MONETIZATION-PLAN.md](MONETIZATION-PLAN.md).
 
-## Fase 4 — Data flywheel (⚙️ construido, en activación)
+## Phase 4 — Data flywheel (built, being activated)
 
-El motor que convierte el uso en un activo defendible:
+The engine that turns usage into a defensible asset:
 
-- ✅ Agente de recolección de listados reales (`services/listings-agent`),
-  con descubrimiento por sitemap, cola y recolección responsable.
-- ✅ Historial de precios: un trigger snapshotea cada cambio de precio
-  (`listing_prices`) — el índice de tendencias que nadie más tiene.
-- ✅ Automatización de producto (`services/n8n`): alertas de gangas,
-  monitor de ingesta, resumen semanal de mercado.
-- ⬜ Recolección recurrente programada (fuera de n8n: cron/GitHub Actions).
-- ⬜ Reentrenar el modelo con datos reales y publicar (los clientes
-  detectan la nueva versión solos).
+- [x] Agent that collects real listings (`services/listings-agent`), with
+  sitemap discovery, a queue and responsible collection.
+- [x] Price history: a trigger snapshots every price change
+  (`listing_prices`), the trends index nobody else has.
+- [x] Product automation (`services/n8n`): bargain alerts, ingestion
+  monitor, weekly market summary.
+- [ ] Scheduled recurring collection (outside n8n: cron or GitHub
+  Actions).
+- [ ] Retrain the model on real data and publish it (clients pick up the
+  new version on their own).
 
-**Meta:** el modelo mejora con el uso, y el historial de precios se vuelve
-el foso competitivo. Cada semana de ingesta es historial que no se puede
-recuperar después — por eso esta fase se activa temprano.
+**Goal:** the model improves with use, and the price history becomes the
+competitive moat. Every week of ingestion is history that cannot be
+recovered later, which is why this phase starts early.
 
-## Fase 5 — Escala comercial (multi-tenant)
+## Phase 5 — Commercial scale (multi-tenant)
 
-- ⬜ Cuentas de organización (`org_id`) — el tenant natural del mercado
-  dominicano es la inmobiliaria con varios agentes. La arquitectura ya lo
-  contempla; se construye cuando exista el plan Agency con demanda.
-- ⬜ Dashboards de mercado por cliente.
-- ⬜ API de partners (`api_keys` con hash, facturación por uso).
-- ⬜ Métricas de negocio (activación, retención, uso por plan).
+- [ ] Organization accounts (`org_id`). The natural tenant in the
+  Dominican market is the brokerage with several agents. The
+  architecture already allows for it; it gets built once the Agency plan
+  has demand.
+- [ ] Market dashboards per customer.
+- [ ] Partner API (`api_keys` with hashed keys, usage-based billing).
+- [ ] Business metrics (activation, retention, usage by plan).
 
-**Meta:** servir a varias organizaciones sobre la misma base, sin
-reescribir el producto.
+**Goal:** serve several organizations on the same base, without
+rewriting the product.
 
-## Principios de escalabilidad
+## Scalability principles
 
-- **Escala horizontal del API** — es serverless/stateless; escala solo. El
-  rate limit es best-effort por instancia (documentado); un límite duro
-  compartido (Redis/Upstash) se añade cuando el tráfico lo exija.
-- **Versionado del modelo** — el hash de contenido ya permite reentrenar y
-  propagar sin tocar los clientes.
-- **Sin infraestructura antes de tiempo** — nada de Redis, colas dedicadas
-  ni Kubernetes hasta que un cliente pagando lo justifique. Los puntos de
-  inserción quedan definidos; la complejidad se difiere.
+- **Horizontal scaling of the API** — it is serverless and stateless, so
+  it scales by itself. The rate limit is best-effort per instance
+  (documented); a hard shared limit (Redis/Upstash) gets added when
+  traffic demands it.
+- **Model versioning** — the content hash already allows retraining and
+  rolling out without touching the clients.
+- **No infrastructure ahead of time** — no Redis, dedicated queues or
+  Kubernetes until a paying customer justifies it. The insertion points
+  are defined; the complexity is deferred.
 
-## Recomendación
+## Recommendation
 
-No conviertas el proyecto en una plataforma grande desde el inicio. Hazlo
-crecer desde una base sólida: un producto útil, un modelo versionado, un
-API estable y un sistema de datos que mejore con el uso. El orden de las
-fases es la ruta de menor riesgo hacia un negocio real.
+Do not turn the project into a big platform from the start. Grow it from
+a solid base: a useful product, a versioned model, a stable API and a
+data system that improves with use. The order of the phases is the
+lowest-risk path to a real business.
