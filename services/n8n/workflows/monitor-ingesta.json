@@ -1,5 +1,5 @@
 {
-  "name": "Tasador SD — Monitor de ingesta",
+  "name": "Tasador SD — Ingestion monitor",
   "nodes": [
     {
       "parameters": {
@@ -53,7 +53,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// A collector that died three weeks ago and nobody noticed is worse\n// than no collector. If not a single listing entered in 7 days, the\n// pipeline is down: raise exactly one alert item, otherwise nothing.\nconst alive = $input.all().some(item => item.json && item.json.id);\nif (alive) return [];\nreturn [{ json: { alerta: 'Sin listados nuevos en 7 días' } }];"
+        "jsCode": "// A collector that died three weeks ago and nobody noticed is worse\n// than no collector. If not a single listing entered in 7 days, the\n// pipeline is down: raise exactly one alert item, otherwise nothing.\nconst alive = $input.all().some(item => item.json && item.json.id);\nif (alive) return [];\nreturn [{ json: { alert: 'No new listings in 7 days' } }];"
       },
       "id": "monitor-code",
       "name": "Dead pipeline?",
@@ -64,7 +64,7 @@
     {
       "parameters": {
         "chatId": "REPLACE_WITH_YOUR_CHAT_ID",
-        "text": "=⚠️ Tasador SD: la ingesta de listados lleva 7 días sin datos nuevos.\nRevisa: 1) ¿corrió discovery.py esta semana? 2) ¿corrió agent.py --from-queue? 3) ¿cambió el sitemap o el HTML de SuperCasas?",
+        "text": "=Tasador SD: listing ingestion has had no new data for 7 days.\nCheck: 1) did discovery.py run this week? 2) did agent.py --from-queue run? 3) did the SuperCasas sitemap or HTML change?",
         "additionalFields": {}
       },
       "id": "monitor-telegram",

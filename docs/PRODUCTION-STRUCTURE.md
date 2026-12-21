@@ -1,87 +1,87 @@
-# Estructura productiva y escalable
+# Production-ready, scalable structure
 
-## Principio rector
+## Guiding principle
 
-El proyecto se organiza como **un producto con una sola cara hacia el
-cliente**, no como un conjunto de demos o repos sueltos. Cada carpeta de
-primer nivel corresponde a una responsabilidad de negocio clara, de modo
-que un cliente, un inversionista o un desarrollador nuevo entienda el
-producto sin leer código.
+The project is organized as **a product with a single face toward the
+customer**, not as a set of demos or loose repositories. Each top-level
+folder maps to one clear business responsibility, so that a customer, an
+investor or a new developer can understand the product without reading
+code.
 
-## Las cuatro capas del producto
+## The four layers of the product
 
-| Capa | Carpeta(s) | Responsabilidad de negocio |
+| Layer | Folder(s) | Business responsibility |
 |---|---|---|
-| **Producto** | `apps/web` | La cara comercial: lo que el cliente abre y por lo que paga |
-| **Motor / contrato** | `apps/api`, `api/`, `packages/core_py` | Inferencia estable y una sola definición del modelo |
-| **Data flywheel** | `services/` | Ingesta de datos reales, validación y automatización que mejora el producto con el uso |
-| **Operación** | `infra/`, `supabase/`, `.github/` | Despliegue, CI/CD, base de datos y seguridad |
+| **Product** | `apps/web` | The commercial face: what the customer opens and pays for |
+| **Engine / contract** | `apps/api`, `api/`, `packages/core_py` | Stable inference and a single definition of the model |
+| **Data flywheel** | `services/` | Real-data ingestion, validation and automation that improve the product with use |
+| **Operations** | `infra/`, `supabase/`, `.github/` | Deployment, CI/CD, database and security |
 
-## Estructura real del repositorio
+## Actual repository structure
 
 ```text
 tasador-sd/
 ├─ apps/
-│  ├─ web/                     # producto comercial (Next.js) — la cara que vende
-│  └─ api/                     # motor de inferencia (contenedor) — contrato público estable
-├─ api/                        # mismo contrato, build serverless (desplegado en Vercel)
+│  ├─ web/                     # commercial product (Next.js), the face that sells
+│  └─ api/                     # inference engine (container), stable public contract
+├─ api/                        # same contract, serverless build (deployed on Vercel)
 ├─ packages/
-│  └─ core_py/                 # tasador-core: fuente única del dominio del modelo
-├─ services/                   # automatización y data flywheel
-│  ├─ listings-agent/          # recolector autónomo de listados reales (Anthropic tool use)
-│  └─ n8n/                     # automatización de producto: alertas de gangas, reportes de mercado
+│  └─ core_py/                 # tasador-core: single source of the model's domain
+├─ services/                   # automation and data flywheel
+│  ├─ listings-agent/          # autonomous collector of real listings (Anthropic tool use)
+│  └─ n8n/                     # product automation: bargain alerts, market reports
 ├─ ml/
-│  └─ training/                # entrenamiento reproducible; emite artefactos versionados
+│  └─ training/                # reproducible training; emits versioned artifacts
 ├─ supabase/
-│  └─ migrations/              # historia formal de la BD (RLS, planes, historial de precios)
-├─ infra/                      # despliegue, CI/CD y operación
-│  ├─ README.md                # topología de despliegue y runbook
-│  └─ ci-cd/                   # pipeline de CI y quality gates
-├─ docs/                       # arquitectura, monetización y crecimiento
-└─ README.md                   # narrativa comercial del producto
+│  └─ migrations/              # formal database history (RLS, plans, price history)
+├─ infra/                      # deployment, CI/CD and operations
+│  ├─ README.md                # deployment topology and runbook
+│  └─ ci-cd/                   # CI pipeline and quality gates
+├─ docs/                       # architecture, monetization and growth
+└─ README.md                   # the product's commercial narrative
 ```
 
-## Qué cambió respecto a "colección de demos"
+## What changed compared with a "collection of demos"
 
-1. **Una sola cara al cliente.** `apps/web` es el producto. El demo de
-   Streamlit (repo aparte) queda como evidencia de portafolio, no como la
-   cara del negocio. Una sola ruta de valor.
+1. **One face to the customer.** `apps/web` is the product. The Streamlit
+   demo (a separate repository) stays as portfolio evidence, not as the
+   face of the business. One path to value.
 
-2. **El modelo no se duplica.** Toda la lógica del dominio vive en
-   `packages/core_py` (tasador-core). El API la sirve; la web y la móvil la
-   consumen. Ningún cliente reimplementa el modelo, y un test de paridad en
-   CI lo garantiza.
+2. **The model is not duplicated.** All domain logic lives in
+   `packages/core_py` (tasador-core). The API serves it; the web and
+   mobile apps consume it. No client reimplements the model, and a parity
+   test in CI guarantees it.
 
-3. **El data flywheel es una capa de primer nivel, no un script perdido.**
-   `services/` agrupa lo que convierte el uso en un activo: el agente que
-   recolecta listados reales y la automatización (n8n) que los transforma
-   en alertas y reportes vendibles.
+3. **The data flywheel is a top-level layer, not a stray script.**
+   `services/` groups what turns usage into an asset: the agent that
+   collects real listings and the automation (n8n) that turns them into
+   alerts and sellable reports.
 
-4. **La operación es explícita.** `infra/` documenta cómo se despliega,
-   cómo corre el CI/CD y cómo se opera — lo que separa un producto de un
-   prototipo.
+4. **Operations are explicit.** `infra/` documents how the product is
+   deployed, how CI/CD runs and how it is operated, which is what
+   separates a product from a prototype.
 
-## Restricciones de despliegue (por qué algunas cosas viven donde viven)
+## Deployment constraints (why some things live where they live)
 
-- `api/index.py`, `requirements.txt` (raíz) y `vercel.json` **deben estar
-  en la raíz**: Vercel despliega la función serverless desde ahí, y
-  `vercel.json` incluye `ml/training/models/model_params.json` en el
-  bundle. Mover cualquiera de estos rompe el deploy en vivo.
-- `apps/web` es un proyecto Vercel aparte con Root Directory `apps/web`.
-- El `Dockerfile` de la raíz es el build del contenedor (self-host / HF
-  Spaces) y espera ese contexto.
+- `api/index.py`, the root `requirements.txt` and `vercel.json` **must
+  stay at the root**: Vercel deploys the serverless function from there,
+  and `vercel.json` includes `ml/training/models/model_params.json` in the
+  bundle. Moving any of them breaks the live deployment.
+- `apps/web` is a separate Vercel project with Root Directory `apps/web`.
+- The root `Dockerfile` is the container build (self-hosting / HF Spaces)
+  and expects that context.
 
-Estas rutas se documentan en [infra/README.md](../infra/README.md); no se
-reorganizan porque el costo (romper producción) supera el beneficio
-cosmético.
+These paths are documented in [infra/README.md](../infra/README.md); they
+are not reorganized because the cost (breaking production) outweighs the
+cosmetic benefit.
 
-## Estado objetivo
+## Target state
 
-Con esta estructura, el proyecto se presenta y se vende como:
+With this structure, the project is presented and sold as:
 
-- una **plataforma de tasación de alquileres** con una cara comercial clara,
-- con un **API estable** y un **modelo versionado**,
-- con un **data flywheel** que mejora la calidad con el uso,
-- con **planes y control de uso** ya en la base de datos,
-- y con un **camino de crecimiento** documentado (ver
+- a **rental appraisal platform** with a clear commercial face,
+- with a **stable API** and a **versioned model**,
+- with a **data flywheel** that improves quality with use,
+- with **plans and usage control** already in the database,
+- and with a documented **growth path** (see
   [SCALABILITY-ROADMAP.md](SCALABILITY-ROADMAP.md)).

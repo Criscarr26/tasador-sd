@@ -36,5 +36,6 @@ The `main` branch is the only supported version during pre-1.0.
 
 ## Pre-release checklist
 
-See `docs/AUDITORIA-TASADOR-SD.pdf` (sections "Checklist previo al
-lanzamiento" and "Checklist para producción") for the full gate.
+See `docs/TASADOR-SD-AUDIT.pdf` (sections "Pre-launch checklist" and
+"Production checklist") for the full gate. The audit is a July 2026
+snapshot, so check the README for the current status.

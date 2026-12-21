@@ -58,13 +58,13 @@ states this transparently to users.
 
 | Component | Status |
 |---|---|
-| Commercial web app (`apps/web`) | ✅ Live |
-| Inference API (`api/` serverless + `apps/api` container) | ✅ Live, versioned model |
-| Domain core + parity contract (`packages/core_py`) | ✅ Enforced in CI |
-| Plans & usage limits (Supabase) | ✅ In database, enforced by triggers |
-| Mobile app (Expo, separate repo) | ✅ Working demo |
-| Data flywheel (`services/`) | ⚙️ Built, in activation |
-| Real-data model retrain | ⚙️ Next milestone |
+| Commercial web app (`apps/web`) | Live |
+| Inference API (`api/` serverless + `apps/api` container) | Live, versioned model |
+| Domain core + parity contract (`packages/core_py`) | Enforced in CI |
+| Plans & usage limits (Supabase) | In database, enforced by triggers |
+| Mobile app (Expo, separate repo) | Working demo |
+| Data flywheel (`services/`) | Built, in activation |
+| Real-data model retrain | Next milestone |
 
 ## Differentiators
 
