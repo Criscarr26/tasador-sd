@@ -196,7 +196,7 @@ def check_web(problems, passed):
         passed.append("web app serving")
 
 
-def check_database(problems, passed):
+def check_database(problems, passed, skipped):
     """Every table answers through PostgREST, and RLS is still on.
 
     This doubles as the keep-alive: the free tier pauses a project after
@@ -205,8 +205,11 @@ def check_database(problems, passed):
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("SUPABASE_ANON_KEY", "")
     if not url or not key:
-        problems.append(
-            "SUPABASE_URL / SUPABASE_ANON_KEY are not set, so the database was "
+        # Not a failure: without the secrets there is nothing to check, and a
+        # red run every six hours would bury real outages in noise. The
+        # report still says so, every time.
+        skipped.append(
+            "database: SUPABASE_URL / SUPABASE_ANON_KEY are not set, so it was "
             "neither checked nor kept awake. Add them as repository secrets."
         )
         return
@@ -248,7 +251,7 @@ def check_database(problems, passed):
         passed.append("row level security still blocking anonymous reads")
 
 
-def build_report(problems, passed):
+def build_report(problems, passed, skipped=()):
     lines = []
     if problems:
         lines.append(f"## Production watch found {len(problems)} problem(s)")
@@ -259,6 +262,10 @@ def build_report(problems, passed):
     if problems:
         lines.append("### Problems")
         lines += [f"- {problem}" for problem in problems]
+        lines.append("")
+    if skipped:
+        lines.append("### Not checked")
+        lines += [f"- {item}" for item in skipped]
         lines.append("")
     if passed:
         lines.append("### Passed")
@@ -272,12 +279,12 @@ def main():
     parser.add_argument("--report", help="write a Markdown report to this file")
     args = parser.parse_args()
 
-    problems, passed = [], []
+    problems, passed, skipped = [], [], []
     check_api(problems, passed)
     check_web(problems, passed)
-    check_database(problems, passed)
+    check_database(problems, passed, skipped)
 
-    report = build_report(problems, passed)
+    report = build_report(problems, passed, skipped)
     print(report)
     if args.report:
         with open(args.report, "w", encoding="utf-8") as handle:

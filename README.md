@@ -205,9 +205,11 @@ A failure opens a single issue labelled `production-watch`, which the
 next healthy run closes by itself. With `TELEGRAM_BOT_TOKEN` and
 `TELEGRAM_CHAT_ID` set, it also sends the alert to Telegram.
 
-Repository secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (both required;
-the anonymous key is public by design, but keeping it in secrets makes
-rotating it a settings change rather than a commit).
+Repository secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (the anonymous
+key is public by design, but keeping it in secrets makes rotating it a
+settings change rather than a commit). Without them the run still checks
+the API and the web app, and its report lists the database under "Not
+checked"; it neither fails nor keeps the database awake.
 
 The same checks run locally against production:
 
