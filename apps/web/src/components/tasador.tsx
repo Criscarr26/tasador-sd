@@ -131,7 +131,7 @@ export function Tasador() {
             <span className="accent">en segundos.</span>
           </h1>
           <p>
-            Datos del mercado de Santo Domingo para propietarios, inquilinos e
+            Estimaciones para Santo Domingo, dirigidas a propietarios, inquilinos e
             inmobiliarias. Valoración de precisión calibrada por sector, de Piantini
             y Naco en adelante.
           </p>
@@ -383,8 +383,8 @@ export function Tasador() {
           <summary>¿Cómo se calcula esta estimación?</summary>
           <div className="collapsible-body">
             <p>
-              La estimación usa un modelo de <b>regresión lineal</b> entrenado con datos del
-              mercado de alquileres de Santo Domingo, calibrado por sector. A partir del sector,
+              La estimación usa un modelo de <b>regresión lineal</b> entrenado con 500 registros
+              sintéticos, calibrados por sector al mercado de Santo Domingo. A partir del sector,
               el área, las habitaciones, los baños, los parqueos, si está amueblado y la
               antigüedad, predice el alquiler mensual y muestra un rango de confianza.
             </p>

@@ -728,7 +728,7 @@ a {
   display: block;
   height: 100%;
   border-radius: 6px;
-  background: var(--card-2);
+  background: rgba(33, 112, 228, 0.4);
   transition: width 0.5s ease;
 }
 
