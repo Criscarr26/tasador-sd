@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 
 import { Header } from '@/components/header';
@@ -7,18 +7,22 @@ import { Header } from '@/components/header';
 import './globals.css';
 
 // Design system fonts (shared/design: Plus Jakarta Sans for headlines, Inter
-// for body). next/font downloads and self-hosts them at build time, so no
-// request ever goes to a font CDN -- those hang on TLS-inspected networks.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['600', '700'],
+// for body). The font files come from the pinned @fontsource-variable npm
+// packages (SIL Open Font License), so the build never downloads fonts from
+// Google: a failed font download used to break the production build. next/font
+// still self-hosts them, so the browser never calls a font CDN either.
+const jakarta = localFont({
+  src: '../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
+  weight: '200 800',
+  style: 'normal',
   variable: '--font-jakarta',
   display: 'swap',
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const inter = localFont({
+  src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  weight: '100 900',
+  style: 'normal',
   variable: '--font-inter',
   display: 'swap',
 });
