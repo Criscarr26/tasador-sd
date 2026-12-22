@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-22
+
+### Fixed
+- `supabase/migrations/0006_trigger_function_grants.sql`: anonymous and
+  signed-in users can no longer call `count_appraisal`, `handle_new_user`
+  or `rls_auto_enable` through `/rest/v1/rpc`; the triggers keep working.
+- Web: Inter and Plus Jakarta Sans load from pinned `@fontsource-variable`
+  npm packages, so a failed Google Fonts download can no longer break the
+  production build.
+
 ## 0.2.0 — 2026-07-13
 
 Market history + automation layer: the collector becomes a flywheel

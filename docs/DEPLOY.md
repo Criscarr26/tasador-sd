@@ -15,6 +15,10 @@ The project already runs on a Supabase instance. To bring a fresh one
 3. `0003_plans_usage.sql` — profiles, plans and monthly usage limits.
 4. `0004_estimate_constraints.sql` — value CHECK constraints on the
    appraisal history (defense in depth against tampered clients).
+5. `0005_listing_history.sql` — listing price history, sighting
+   metadata and the discovery queue (service-role only).
+6. `0006_trigger_function_grants.sql` — removes client EXECUTE on the
+   three trigger-only functions (applied to production on 2026-12-22).
 
 Also disable **Authentication > Sign In / Up > Email > Confirm email**
 for frictionless demo signups, or leave it on for real deployments.
